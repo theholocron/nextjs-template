@@ -30,7 +30,7 @@ export type WithChildren = Readonly<{
 	children: React.ReactNode;
 }>;
 
-export default function RootLayout (props: WithChildren) {
+export default function RootLayout(props: WithChildren) {
 	return (
 		<html lang="en">
 			<body>

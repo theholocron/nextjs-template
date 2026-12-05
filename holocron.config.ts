@@ -1,18 +1,22 @@
-import type { HolocronConfig } from "@theholocron/cli";
 import { defineConfig } from "@theholocron/cli";
-import { compose, nextjsBundle as nextjs, node, typecheck, wikiCapability as wiki } from "@theholocron/holocron-config";
+import { compose, withCapabilities } from "@theholocron/cli/presets";
+
+const { withDocs, withNextjs, withNode, withTypecheck, withWiki } = withCapabilities;
 
 const preset = compose(
-	node(),
-	typecheck(),
-	...nextjs({ test: { "wait-on-url": "http://localhost:3000", "run-chromatic": true } }),
-	wiki()
+	withNode(),
+	withTypecheck(),
+	...withNextjs({ test: { "wait-on-url": "http://localhost:3000", "run-chromatic": true } }),
+	withDocs(),
+	withWiki()
 );
+
+// `holocron new repo` renames `nextjs-template` and fills `<description>` and `<homepage>`; `holocron sync` then writes
+// the workflows, hooks and configs this template does not keep.
 export default defineConfig({
 	...preset,
-	description:
-		"A modern NextJS template with pre-configured tools, best practices, and CI/CD setup for rapid application development.",
-	homepage: "https://docs.theholocron.dev/nextjs-template/",
+	description: "<description>",
+	homepage: "<homepage>",
 	repo: {
 		...preset.repo,
 		name: "theholocron/nextjs-template",
@@ -21,20 +25,11 @@ export default defineConfig({
 	},
 	tasks: [
 		...preset.tasks,
+		// The secret scan is no per-template decision: every repo made from a template runs it.
+		{ name: "scan:secrets", required: true },
 		{ name: "release", with: { "run-build": true } },
-		"sync",
-		{ name: "deploy", with: { docs: true, storybook: [{ name: "" }] } },
-	],
-	extraRequiredChecks: [
-		...(preset.extraRequiredChecks ?? []),
-		"Test / Run Storybook interaction tests",
-		"Test / Test Interactions and Accessibility",
-		"Test / Test User Flow (1)",
-		"Test / Test User Flow (2)",
-		"Test / Test Visual and Composition (default)",
-		"audit / Audit the bundle size",
-		"audit / Audit the performance",
-		"cypress: default-group (merge)",
+		"sync-repo",
+		{ name: "deploy-docs", with: { preview: true, storybook: [{ name: "" }] } },
 	],
 	providers: {
 		...preset.providers,
@@ -42,4 +37,4 @@ export default defineConfig({
 	},
 	agent: "claude",
 	skills: ["git-safety", "pr-workflow", "commit-standards", "security-review"],
-} satisfies HolocronConfig);
+});

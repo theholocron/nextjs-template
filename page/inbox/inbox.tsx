@@ -2,7 +2,7 @@
 
 import { Inbox, Login, useAuth } from "../../src/";
 
-export function InboxPage () {
+export function InboxPage() {
 	const [user, logIn] = useAuth();
 
 	if (user?.token) {

@@ -27,6 +27,10 @@ const config: KnipConfig = {
 		},
 	},
 	ignoreDependencies: [
+		// tool configs are not files here: the CLI falls back to the shared package (holocron run), which must stay installed
+		"@theholocron/prettier-config",
+		"@commitlint/cli",
+		"prettier",
 		// commitlint "extends" uses string shorthand — both the scoped org shorthand and the full package
 		"@theholocron",
 		"@theholocron/commitlint-config",
@@ -35,6 +39,9 @@ const config: KnipConfig = {
 		// passed as --config arg to lint-staged binary in .husky/pre-commit
 		"@theholocron/lint-staged-config",
 		// loaded at runtime by the holocron plugin system — not a static import
+		"@theholocron/holocron-plugin-cloudflare",
+		"@theholocron/holocron-plugin-codecov",
+		"@theholocron/holocron-plugin-fern",
 		"@theholocron/holocron-plugin-github",
 		"@theholocron/holocron-plugin-vercel",
 		// skills referenced as strings in holocron.config.ts
